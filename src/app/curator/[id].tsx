@@ -52,7 +52,9 @@ export default function CuratorDetail() {
       <SectionHeader title="The shoppable storefront" />
       <ProductGrid
         products={products.filter((p) =>
-          boards.some((b) => b.items.some((i) => i.type === "product" && i.productId === p.id)),
+          boards.some((b) =>
+            b.items.some((i) => i.type === "product" && i.productId === p.id),
+          ),
         )}
       />
     </Screen>

@@ -1,8 +1,27 @@
-export type BoardLayoutStyle = "editorial" | "grid" | "hero" | "outfit" | "scrapbook";
-export interface BoardItemPosition { x: number; y: number; width: number; height: number; rotation?: number }
-interface ItemBase { id: string; addedAt: string; position?: BoardItemPosition }
-export interface ProductBoardItem extends ItemBase { type: "product"; productId: string }
-export interface InspirationItem extends ItemBase { type: "inspiration"; imageUri: string; sourceUrl?: string; label?: string }
+export type BoardLayoutStyle =
+  "editorial" | "grid" | "hero" | "outfit" | "scrapbook";
+export interface BoardItemPosition {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation?: number;
+}
+interface ItemBase {
+  id: string;
+  addedAt: string;
+  position?: BoardItemPosition;
+}
+export interface ProductBoardItem extends ItemBase {
+  type: "product";
+  productId: string;
+}
+export interface InspirationItem extends ItemBase {
+  type: "inspiration";
+  imageUri: string;
+  sourceUrl?: string;
+  label?: string;
+}
 export type BoardItem = ProductBoardItem | InspirationItem;
 export interface Board {
   id: string;

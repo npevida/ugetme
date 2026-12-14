@@ -1,3 +1,4 @@
+import { BoardCard } from "@/components/boards/BoardCard";
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { Button, Screen, SectionHeader } from "@/components/common/ui";
@@ -59,6 +60,16 @@ export default function ProfileScreen() {
           onPress={() => router.push("/changing-room")}
         />
       </View>
+      {boards
+        .filter(
+          (b) =>
+            b.status === "published" &&
+            b.visibility === "public" &&
+            b.showOnProfile,
+        )
+        .map((b) => (
+          <BoardCard key={b.id} board={b} />
+        ))}
       <Button
         title="Settings & app information"
         secondary

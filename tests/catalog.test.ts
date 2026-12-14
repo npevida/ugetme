@@ -48,13 +48,13 @@ test("matches alternatives within a group and intersects different groups", () =
   });
   assert.deepEqual(
     result.map((p) => p.id),
-    ["p2", "p4"],
+    ["p2", "p4", "p18", "p24"],
   );
 });
 test("sorts by price without mutating the catalog", () => {
   const original = products.map((p) => p.id);
   const sorted = filterProducts(products, { sort: "price-low" });
-  assert.equal(sorted[0].id, "p6");
+  assert.equal(sorted[0].id, "p27");
   assert.deepEqual(
     products.map((p) => p.id),
     original,

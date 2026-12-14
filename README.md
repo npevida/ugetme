@@ -64,4 +64,11 @@ Images are remote Unsplash editorial references with a visible fallback if loadi
 ## Next phase
 
 Compare the app on a real iPhone and Android device against an accessible Figma design export. Then add Supabase auth, schema, row-level access policies, and cloud library persistence. Follow with a server-side search endpoint using the existing filter contract and product ingestion from authorized retailer sources.
+
 # ugetme
+
+## Create Board
+
+Boards → Create a board now supports vibe prompts, anchor products, uploaded inspiration, and blank boards. The editor offers optional mock assistant suggestions, Fill This Board, five automatic layouts, private saves, and local publish/preview. Product and inspiration items use separate types. No AI endpoint or online publishing is connected.
+
+Run `npm run test:boards` for board/service coverage. See [Create Board implementation notes](docs/create-board.md) for the complete file inventory, service interfaces, storage behavior, validation, and device QA checklist.

@@ -6,7 +6,10 @@ import {
   useState,
   PropsWithChildren,
 } from "react";
-import { boardService, applyBoardAction } from "@/features/boards/services/boardService";
+import {
+  boardService,
+  applyBoardAction,
+} from "@/features/boards/services/boardService";
 import { initialBoards } from "@/data/catalog";
 import { libraryRepository, LibraryState } from "@/services/storage";
 import { Board, ProductSearchFilters, SavedItem } from "@/types/models";
@@ -36,12 +39,16 @@ export function LibraryProvider({ children }: PropsWithChildren) {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<ProductSearchFilters>({});
   const queue = useRef(Promise.resolve());
+  const current = useRef(state);
   useEffect(() => {
     let active = true;
     libraryRepository
       .load()
       .then((value) => {
-        if (active && value) setState(value);
+        if (active && value) {
+          current.current = value;
+          setState(value);
+        }
       })
       .catch(() => {
         if (active)
@@ -56,24 +63,39 @@ export function LibraryProvider({ children }: PropsWithChildren) {
       active = false;
     };
   }, []);
-  const current = useRef(state);
-  current.current = state;
   const commit = (next: LibraryState): Promise<void> => {
     current.current = next;
     setState(next);
-    const write = queue.current.catch(() => {}).then(() => libraryRepository.save(next));
+    const write = queue.current
+      .catch(() => {})
+      .then(() => libraryRepository.save(next));
     queue.current = write;
-    void write.then(() => setError(null)).catch(() => setError("Could not save on this device. Your changes remain in this session. Try saving again."));
+    void write
+      .then(() => setError(null))
+      .catch(() =>
+        setError(
+          "Could not save on this device. Your changes remain in this session. Try saving again.",
+        ),
+      );
     return write;
   };
-  const mutate = (change: (s: LibraryState) => LibraryState) => { void commit(change(current.current)).catch(() => {}); };
+  const mutate = (change: (s: LibraryState) => LibraryState) => {
+    void commit(change(current.current)).catch(() => {});
+  };
   const value: LibraryContextValue = {
     ...state,
     saveBoard: async (board) => {
       if (!ready) throw new Error("Your library is still loading.");
-      if (!board.owned || board.ownerId !== "me") throw new Error("Only your own boards can be edited.");
+      if (!board.owned || board.ownerId !== "me")
+        throw new Error("Only your own boards can be edited.");
       const s = current.current;
-      await commit({ ...s, boards: [...s.boards.filter((b) => b.id !== board.id), { ...board, updatedAt: new Date().toISOString() }] });
+      await commit({
+        ...s,
+        boards: [
+          ...s.boards.filter((b) => b.id !== board.id),
+          { ...board, updatedAt: new Date().toISOString() },
+        ],
+      });
     },
     ready,
     error,
@@ -111,10 +133,16 @@ export function LibraryProvider({ children }: PropsWithChildren) {
         boards: s.boards.map((b) =>
           b.id !== boardId
             ? b
-            : !b.owned ? b : applyBoardAction(b, {
-                type: b.items.some((i) => i.type === "product" && i.productId === productId) ? "remove_product" : "add_product",
-                productId,
-              }),
+            : !b.owned
+              ? b
+              : applyBoardAction(b, {
+                  type: b.items.some(
+                    (i) => i.type === "product" && i.productId === productId,
+                  )
+                    ? "remove_product"
+                    : "add_product",
+                  productId,
+                }),
         ),
       })),
   };

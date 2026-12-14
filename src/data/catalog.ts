@@ -1,4 +1,11 @@
-import { Board, BoardItem, Curator, Product, TasteProfile, User } from "@/types/models";
+import {
+  Board,
+  BoardItem,
+  Curator,
+  Product,
+  TasteProfile,
+  User,
+} from "@/types/models";
 const photo = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=85`;
 const images = [
@@ -151,7 +158,10 @@ export const products: Product[] = seeds.map((s, i) => ({
   sizes: ["XS", "S", "M", "L", "XL"],
   colors: [s[4]],
   attributes: {
-    category: [s[3]],
+    category:
+      s[3] === "Bottoms"
+        ? [s[3], /skirt/i.test(s[0]) ? "Skirts" : "Pants"]
+        : [s[3]],
     occasion: [s[7], "Everyday", "Events"],
     vibe: [s[8]],
     fit: [s[5]],
@@ -164,42 +174,275 @@ export const products: Product[] = seeds.map((s, i) => ({
 }));
 // Fictional product listings: images are development references, never retailer inventory.
 const additions = [
-  ["Red kitten heel", "Shoes", "Red", 95, "Feminine details", "Leather", "Mango", "https://shop.mango.com"],
-  ["Barely there sandal", "Shoes", "Tan", 120, "Warm neutrals", "Leather", "Mango", "https://shop.mango.com"],
-  ["City leather flat", "Shoes", "Black", 165, "Minimal basics", "Leather", "COS", "https://www.cos.com"],
-  ["Woven market bag", "Bags", "Tan", 89, "Warm neutrals", "Raffia", "Mango", "https://shop.mango.com"],
-  ["Soft shoulder bag", "Bags", "Cream", 135, "Minimal basics", "Leather", "COS", "https://www.cos.com"],
-  ["Evening red mini bag", "Bags", "Red", 195, "Feminine details", "Leather", "COS", "https://www.cos.com"],
-  ["Sculptural gold earrings", "Jewelry", "Gold", 45, "Feminine details", "Gold plated", "Mango", "https://shop.mango.com"],
-  ["Silver oval hoops", "Jewelry", "Silver", 55, "Minimal basics", "Silver plated", "COS", "https://www.cos.com"],
-  ["Pearl drop earrings", "Jewelry", "White", 75, "Feminine details", "Pearl", "Mango", "https://shop.mango.com"],
-  ["Cream linen column dress", "Dresses", "Cream", 125, "Minimal basics", "Linen", "COS", "https://www.cos.com"],
-  ["Understated summer slip", "Dresses", "Tan", 85, "Warm neutrals", "Cotton", "Mango", "https://shop.mango.com"],
-  ["Lightweight cropped jacket", "Outerwear", "Cream", 110, "Minimal basics", "Linen", "Mango", "https://shop.mango.com"],
-  ["Easy summer cardigan", "Outerwear", "Tan", 79, "Warm neutrals", "Cotton", "Mango", "https://shop.mango.com"],
-  ["Relaxed tailored trouser", "Pants", "Black", 99, "Relaxed tailoring", "Cotton", "COS", "https://www.cos.com"],
-  ["Bias cut skirt", "Skirts", "Red", 79, "Feminine details", "Silk", "Mango", "https://shop.mango.com"],
-  ["Cream ribbed tank", "Tops", "Cream", 35, "Minimal basics", "Cotton", "COS", "https://www.cos.com"],
-  ["Chocolate woven bag", "Bags", "Brown", 65, "Warm neutrals", "Raffia", "Mango", "https://shop.mango.com"],
-  ["Canvas summer sneaker", "Shoes", "White", 60, "Minimal basics", "Cotton", "Mango", "https://shop.mango.com"],
-  ["Black cord pendant", "Jewelry", "Black", 29, "Minimal basics", "Silver plated", "Mango", "https://shop.mango.com"],
-  ["Relaxed cotton overshirt", "Outerwear", "Olive", 89, "Relaxed tailoring", "Cotton", "COS", "https://www.cos.com"],
+  [
+    "Red kitten heel",
+    "Shoes",
+    "Red",
+    95,
+    "Feminine details",
+    "Leather",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Barely there sandal",
+    "Shoes",
+    "Tan",
+    120,
+    "Warm neutrals",
+    "Leather",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "City leather flat",
+    "Shoes",
+    "Black",
+    165,
+    "Minimal basics",
+    "Leather",
+    "COS",
+    "https://www.cos.com",
+  ],
+  [
+    "Woven market bag",
+    "Bags",
+    "Tan",
+    89,
+    "Warm neutrals",
+    "Raffia",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Soft shoulder bag",
+    "Bags",
+    "Cream",
+    135,
+    "Minimal basics",
+    "Leather",
+    "COS",
+    "https://www.cos.com",
+  ],
+  [
+    "Evening red mini bag",
+    "Bags",
+    "Red",
+    195,
+    "Feminine details",
+    "Leather",
+    "COS",
+    "https://www.cos.com",
+  ],
+  [
+    "Sculptural gold earrings",
+    "Jewelry",
+    "Gold",
+    45,
+    "Feminine details",
+    "Gold plated",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Silver oval hoops",
+    "Jewelry",
+    "Silver",
+    55,
+    "Minimal basics",
+    "Silver plated",
+    "COS",
+    "https://www.cos.com",
+  ],
+  [
+    "Pearl drop earrings",
+    "Jewelry",
+    "White",
+    75,
+    "Feminine details",
+    "Pearl",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Cream linen column dress",
+    "Dresses",
+    "Cream",
+    125,
+    "Minimal basics",
+    "Linen",
+    "COS",
+    "https://www.cos.com",
+  ],
+  [
+    "Understated summer slip",
+    "Dresses",
+    "Tan",
+    85,
+    "Warm neutrals",
+    "Cotton",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Lightweight cropped jacket",
+    "Outerwear",
+    "Cream",
+    110,
+    "Minimal basics",
+    "Linen",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Easy summer cardigan",
+    "Outerwear",
+    "Tan",
+    79,
+    "Warm neutrals",
+    "Cotton",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Relaxed tailored trouser",
+    "Pants",
+    "Black",
+    99,
+    "Relaxed tailoring",
+    "Cotton",
+    "COS",
+    "https://www.cos.com",
+  ],
+  [
+    "Bias cut skirt",
+    "Skirts",
+    "Red",
+    79,
+    "Feminine details",
+    "Silk",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Cream ribbed tank",
+    "Tops",
+    "Cream",
+    35,
+    "Minimal basics",
+    "Cotton",
+    "COS",
+    "https://www.cos.com",
+  ],
+  [
+    "Chocolate woven bag",
+    "Bags",
+    "Brown",
+    65,
+    "Warm neutrals",
+    "Raffia",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Canvas summer sneaker",
+    "Shoes",
+    "White",
+    60,
+    "Minimal basics",
+    "Cotton",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Black cord pendant",
+    "Jewelry",
+    "Black",
+    29,
+    "Minimal basics",
+    "Silver plated",
+    "Mango",
+    "https://shop.mango.com",
+  ],
+  [
+    "Relaxed cotton overshirt",
+    "Outerwear",
+    "Olive",
+    89,
+    "Relaxed tailoring",
+    "Cotton",
+    "COS",
+    "https://www.cos.com",
+  ],
 ] as const;
-additions.forEach((s, i) => products.push({
-  id: `p${i + 9}`, name: s[0], brand: { id: s[6], name: s[6], independent: false },
-  retailer: { id: s[6], name: s[6], url: s[7] }, price: s[3],
-  images: [{ uri: photo(images[i % images.length]), alt: `${s[0]} · sample styling reference` }],
-  description: "Sample product with editorial reference imagery. Prices and inventory are fictional; retailer links lead to brand homepages.",
-  sizes: s[1] === "Shoes" ? ["36", "37", "38", "39", "40"] : s[1] === "Bags" || s[1] === "Jewelry" ? ["One size"] : ["XS", "S", "M", "L"],
-  colors: [s[2]], attributes: { category: [s[1]], occasion: ["Everyday", "Vacation", "Going Out"], vibe: [s[4]],
-    fit: ["Relaxed"], length: ["Regular"], neckline: [], sleeveLength: [], material: [s[5]], availability: ["In stock"] },
-}));
+additions.forEach((s, i) =>
+  products.push({
+    id: `p${i + 9}`,
+    name: s[0],
+    brand: { id: s[6], name: s[6], independent: false },
+    retailer: { id: s[6], name: s[6], url: s[7] },
+    price: s[3],
+    images: [
+      {
+        uri: photo(
+          (
+            {
+              Shoes: "photo-1515347619252-60a4bf4fff4f",
+              Bags: "photo-1584917865442-de89df76afd3",
+              Jewelry:
+                s[2] === "Gold"
+                  ? "photo-1617038220319-276d3cfab638"
+                  : "photo-1535632066927-ab7c9ab60908",
+              Dresses: images[1],
+              Outerwear: images[2],
+              Tops: images[3],
+              Pants: images[0],
+              Skirts: images[4],
+            } as Record<string, string>
+          )[s[1]] ?? images[i % images.length],
+        ),
+        alt: `${s[0]} · sample styling reference`,
+      },
+    ],
+    description:
+      "Sample product with editorial reference imagery. Prices and inventory are fictional; retailer links lead to brand homepages.",
+    sizes:
+      s[1] === "Shoes"
+        ? ["36", "37", "38", "39", "40"]
+        : s[1] === "Bags" || s[1] === "Jewelry"
+          ? ["One size"]
+          : ["XS", "S", "M", "L"],
+    colors: [s[2]],
+    attributes: {
+      category: [s[1]],
+      occasion: ["Everyday", "Vacation", "Going Out"],
+      vibe: [s[4]],
+      fit: ["Relaxed"],
+      length: ["Regular"],
+      neckline: [],
+      sleeveLength: [],
+      material: [s[5]],
+      availability: ["In stock"],
+    },
+  }),
+);
 const items = (ids: number[]): BoardItem[] =>
-  ids.map((id) => ({ id: `item-p${id}`, type: "product", productId: `p${id}`, addedAt: "2026-10-01" }));
-const boardDefaults = (owned: boolean) => ({
-  ownerId: owned ? "me" : "c1", visibility: owned ? "private" as const : "public" as const,
-  status: owned ? "draft" as const : "published" as const, layoutStyle: "editorial" as const,
-  vibes: [], createdAt: "2026-10-01", updatedAt: "2026-10-01", showOnProfile: !owned, allowRemix: false,
+  ids.map((id) => ({
+    id: `item-p${id}`,
+    type: "product",
+    productId: `p${id}`,
+    addedAt: "2026-10-01",
+  }));
+const boardDefaults = (owned: boolean, curatorId = "c1") => ({
+  ownerId: owned ? "me" : curatorId,
+  visibility: owned ? ("private" as const) : ("public" as const),
+  status: owned ? ("draft" as const) : ("published" as const),
+  layoutStyle: "editorial" as const,
+  vibes: [],
+  createdAt: "2026-10-01",
+  updatedAt: "2026-10-01",
+  showOnProfile: !owned,
+  allowRemix: false,
 });
 export const editorialBoards: Board[] = [
   {
@@ -221,7 +464,7 @@ export const editorialBoards: Board[] = [
       "Salty hair, long lunches, and a suitcase full of warm neutrals.",
     category: "Vacation",
     items: items([7, 1, 5, 2]),
-    ...boardDefaults(false),
+    ...boardDefaults(false, "c2"),
     owned: false,
   },
   {
@@ -242,7 +485,7 @@ export const editorialBoards: Board[] = [
     description: "Relaxed tailoring for a fresh perspective.",
     category: "Work",
     items: items([3, 6, 1, 8]),
-    ...boardDefaults(false),
+    ...boardDefaults(false, "c2"),
     owned: false,
   },
   {

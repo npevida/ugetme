@@ -17,8 +17,10 @@ import {
   SectionHeader,
 } from "@/components/common/ui";
 import { BoardCard, CuratorCard } from "@/components/boards/BoardCard";
+import { useLibrary } from "@/store/library";
 import { useCatalog } from "@/store/catalog";
 export default function DiscoverScreen() {
+  const { boards: localBoards } = useLibrary();
   const [category, setCategory] = useState("For You");
   const { boards, curators, loading, error, retry } = useCatalog();
   return (
@@ -90,7 +92,12 @@ export default function DiscoverScreen() {
           <Button title="Try again" onPress={retry} />
         </>
       )}
-      {boards
+      {[
+        ...localBoards.filter(
+          (b) => b.status === "published" && b.visibility === "public",
+        ),
+        ...boards,
+      ]
         .filter((b) => category === "For You" || b.category === category)
         .map((b) => (
           <BoardCard key={b.id} board={b} />

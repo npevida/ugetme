@@ -3,7 +3,8 @@ import { ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Button, EmptyState, SectionHeader } from "@/components/common/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ImageCollage } from "@/components/boards/BoardCard";
+import { EditorialImage } from "@/components/common/EditorialImage";
+import { BoardCanvas } from "@/features/boards/components/BoardCanvas";
 import { ProductGrid } from "@/components/products/ProductCard";
 import { useCatalog } from "@/store/catalog";
 import { useLibrary } from "@/store/library";
@@ -56,8 +57,19 @@ export default function BoardDetail() {
             }
           />
         )}
-        <ImageCollage board={board} height={390} />
+        {!!board.coverImage && (
+          <EditorialImage
+            uri={board.coverImage}
+            label={`${board.title} cover`}
+            style={{ height: 230, borderRadius: 8 }}
+          />
+        )}
+        <BoardCanvas board={board} interactive />
         <Text style={ui.body}>{board.description}</Text>
+        <Text style={ui.muted}>
+          {board.status === "published" ? "Published locally" : "Private draft"}{" "}
+          · {board.vibes.join(" · ")}
+        </Text>
         <View style={{ gap: 10 }}>
           <Button
             title={active ? "Saved to your collection ♥" : "Save this board"}

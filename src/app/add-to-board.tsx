@@ -22,23 +22,29 @@ export default function AddToBoard() {
     <Screen withHeader>
       <Text style={ui.title}>Find its place.</Text>
       <Text style={ui.muted}>{product.name}</Text>
-      {boards.filter((b) => b.owned).map((b) => {
-        const added = b.items.some((i) => i.type === "product" && i.productId === productId);
-        return (
-          <View key={b.id} style={{ gap: 5 }}>
-            <Button
-              title={`${added ? "✓ " : "＋ "}${b.title}${added ? " · Remove" : ""}`}
-              secondary={!added}
-              onPress={() => toggleBoardProduct(b.id, productId)}
-            />
-            <Text style={ui.muted}>{b.items.length} pieces</Text>
-          </View>
-        );
-      })}
+      {boards
+        .filter((b) => b.owned)
+        .map((b) => {
+          const added = b.items.some(
+            (i) => i.type === "product" && i.productId === productId,
+          );
+          return (
+            <View key={b.id} style={{ gap: 5 }}>
+              <Button
+                title={`${added ? "✓ " : "＋ "}${b.title}${added ? " · Remove" : ""}`}
+                secondary={!added}
+                onPress={() => toggleBoardProduct(b.id, productId)}
+              />
+              <Text style={ui.muted}>{b.items.length} pieces</Text>
+            </View>
+          );
+        })}
       <Button
         title="Create another board"
         secondary
-        onPress={() => router.push({ pathname: "/create-board", params: { productId } })}
+        onPress={() =>
+          router.push({ pathname: "/create-board", params: { productId } })
+        }
       />
       <Button title="Done" onPress={() => router.back()} />
     </Screen>

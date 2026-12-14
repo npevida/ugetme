@@ -15,7 +15,7 @@ export default function BoardsScreen() {
       </Text>
       <Button
         title="＋ Create a board"
-        onPress={() => router.push("/board-editor")}
+        onPress={() => router.push("/create-board")}
       />
       <View style={{ gap: 28 }}>
         {boards.map((b) => (

@@ -35,6 +35,14 @@ export default function RootLayout() {
             options={{ presentation: "modal", title: "Make it yours" }}
           />
           <Stack.Screen
+            name="create-board"
+            options={{ title: "Create a board" }}
+          />
+          <Stack.Screen
+            name="publish-board"
+            options={{ title: "Publish your edit" }}
+          />
+          <Stack.Screen
             name="board-editor"
             options={{ presentation: "modal", title: "Your style space" }}
           />

@@ -16,7 +16,20 @@ export function filterProducts(
 ): Product[] {
   const result = catalog.filter((p) => {
     const keyword = filters.query?.trim().toLowerCase();
-    if (keyword && ![p.name, p.brand.name, p.retailer.name, ...p.colors, ...Object.values(p.attributes).flat()].join(" ").toLowerCase().includes(keyword)) return false;
+    if (
+      keyword &&
+      ![
+        p.name,
+        p.brand.name,
+        p.retailer.name,
+        ...p.colors,
+        ...Object.values(p.attributes).flat(),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(keyword)
+    )
+      return false;
     if (filters.minPrice !== undefined && p.price < filters.minPrice)
       return false;
     if (filters.maxPrice !== undefined && p.price > filters.maxPrice)
@@ -81,9 +94,18 @@ export const searchService: SearchService = {
     };
   },
 };
-export function searchProducts(filters: ProductSearchFilters): Promise<Product[]>;
-export function searchProducts(query: string, filters: ProductSearchFilters): Promise<SearchResult>;
-export async function searchProducts(input: string | ProductSearchFilters, previous: ProductSearchFilters = {}): Promise<Product[] | SearchResult> {
-  if (typeof input === "string") return searchService.searchProducts(input, previous);
+export function searchProducts(
+  filters: ProductSearchFilters,
+): Promise<Product[]>;
+export function searchProducts(
+  query: string,
+  filters: ProductSearchFilters,
+): Promise<SearchResult>;
+export async function searchProducts(
+  input: string | ProductSearchFilters,
+  previous: ProductSearchFilters = {},
+): Promise<Product[] | SearchResult> {
+  if (typeof input === "string")
+    return searchService.searchProducts(input, previous);
   return filterProducts(await catalogRepository.listProducts(), input);
 }

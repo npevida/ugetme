@@ -1,10 +1,11 @@
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
+import { BoardCanvas } from "@/features/boards/components/BoardCanvas";
 import { Board, Curator } from "@/types/models";
 import { useCatalog } from "@/store/catalog";
 import { colors, typography, ui } from "@/constants/design";
 import { EditorialImage } from "@/components/common/EditorialImage";
-import { IconButton, EmptyState } from "@/components/common/ui";
+import { IconButton } from "@/components/common/ui";
 import { useLibrary } from "@/store/library";
 export function ImageCollage({
   board,
@@ -13,55 +14,13 @@ export function ImageCollage({
   board: Board;
   height?: number;
 }) {
-  const { products } = useCatalog();
-  const photos = board.items
-    .map((i) => products.find((p) => p.id === i.productId))
-    .filter((p) => p !== undefined)
-    .slice(0, 3);
-  if (!photos.length)
-    return (
-      <EmptyState
-        title="A fresh canvas"
-        message="Add pieces that feel like you."
-      />
-    );
   return (
-    <View
-      style={{
-        height,
-        flexDirection: "row",
-        gap: 5,
-        backgroundColor: colors.paper,
-        padding: 5,
-        borderRadius: 6,
-        overflow: "hidden",
-      }}
-    >
-      <EditorialImage
-        uri={photos[0].images[0].uri}
-        label={photos[0].name}
-        style={{ flex: 1.2 }}
-      />
-      <View style={{ flex: 1, gap: 5 }}>
-        {photos.slice(1).map((p) => (
-          <EditorialImage
-            key={p.id}
-            uri={p.images[0].uri}
-            label={p.name}
-            style={{ flex: 1 }}
-          />
-        ))}
-        {photos.length === 1 && (
-          <View style={{ flex: 1, padding: 16, justifyContent: "center" }}>
-            <Text style={{ ...ui.heading, fontStyle: "italic" }}>
-              a little more you.
-            </Text>
-          </View>
-        )}
-      </View>
+    <View style={{ minHeight: Math.min(height, 200) }}>
+      <BoardCanvas board={board} compact />
     </View>
   );
 }
+
 export function BoardCard({ board }: { board: Board }) {
   const { saved, toggleSave } = useLibrary();
   const { curators } = useCatalog();
@@ -76,7 +35,15 @@ export function BoardCard({ board }: { board: Board }) {
           router.push({ pathname: "/board/[id]", params: { id: board.id } })
         }
       >
-        <ImageCollage board={board} />
+        {board.coverImage ? (
+          <EditorialImage
+            uri={board.coverImage}
+            label={`${board.title} cover`}
+            style={{ height: 330, borderRadius: 8 }}
+          />
+        ) : (
+          <ImageCollage board={board} />
+        )}
       </Pressable>
       <View style={{ ...ui.row, justifyContent: "space-between" }}>
         <View style={{ flex: 1, gap: 4 }}>
@@ -106,7 +73,8 @@ export function BoardCard({ board }: { board: Board }) {
             </Pressable>
           ) : (
             <Text style={ui.muted}>
-              {board.items.length} pieces · Just for you
+              {board.items.length} pieces ·{" "}
+              {board.status === "published" ? "Published locally" : "Private"}
             </Text>
           )}
         </View>

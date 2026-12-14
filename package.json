@@ -46,7 +46,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test:search": "npx --yes tsx --test tests/catalog.test.ts"
+    "test:search": "npx --yes tsx --test tests/catalog.test.ts",
+    "test:boards": "npx --yes tsx --test tests/boards.test.ts"
   },
   "private": true
 }
