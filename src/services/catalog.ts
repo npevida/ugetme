@@ -1,5 +1,11 @@
 import { editorialBoards, products, curators } from "@/data/catalog";
+import { interpretSearchIntent } from "./ai-search";
+import type {
+  SearchConversationContext,
+  ShoppingExclusions,
+} from "@/types/search-intent";
 import { Board, Curator, Product, ProductSearchFilters } from "@/types/models";
+export { extractFilters } from "./local-search";
 export interface CatalogRepository {
   listProducts(): Promise<Product[]>;
   listBoards(): Promise<Board[]>;
@@ -13,8 +19,28 @@ export const catalogRepository: CatalogRepository = {
 export function filterProducts(
   catalog: Product[],
   filters: ProductSearchFilters,
+  exclusions?: ShoppingExclusions,
 ): Product[] {
   const result = catalog.filter((p) => {
+    const matchesExcluded = (terms: string[], values: string[]) =>
+      terms.some((term) =>
+        values.some(
+          (value) =>
+            value.toLowerCase() === term.toLowerCase() ||
+            value.toLowerCase().startsWith(`${term.toLowerCase()} `),
+        ),
+      );
+    if (
+      exclusions &&
+      (matchesExcluded(exclusions.colors, [
+        ...p.colors,
+        ...p.attributes.material,
+      ]) ||
+        matchesExcluded(exclusions.brands, [p.brand.name]) ||
+        matchesExcluded(exclusions.fits, p.attributes.fit) ||
+        matchesExcluded(exclusions.materials, p.attributes.material))
+    )
+      return false;
     const keyword = filters.query?.trim().toLowerCase();
     if (
       keyword &&
@@ -58,39 +84,40 @@ export interface SearchResult {
   products: Product[];
   filters: ProductSearchFilters;
   reply: string;
+  semanticQuery: string;
+  exclusions: ShoppingExclusions;
+  interpretationSource: "server" | "local";
 }
 export interface SearchService {
   searchProducts(
     query: string,
     filters: ProductSearchFilters,
+    context?: SearchConversationContext,
   ): Promise<SearchResult>;
 }
-export function extractFilters(query: string): ProductSearchFilters {
-  const q = query.toLowerCase();
-  const f: ProductSearchFilters = {};
-  const budget = q.match(/(?:under|below|less than|budget(?: of)?)\s*\$?(\d+)/);
-  if (budget) f.maxPrice = Number(budget[1]);
-  if (/black/.test(q)) f.color = ["Black"];
-  if (/\btops?\b/.test(q)) f.category = ["Tops"];
-  if (/dress\b/.test(q)) f.category = ["Dresses"];
-  if (/work|office/.test(q)) f.occasion = ["Work"];
-  if (/miami|rooftop|dinner|bar|going out/.test(q)) f.occasion = ["Going Out"];
-  if (/vacation|holiday|beach/.test(q)) f.occasion = ["Vacation"];
-  if (/linen/.test(q)) f.material = ["Linen"];
-  if (/neutral/.test(q)) f.vibe = ["Warm neutrals"];
-  return f;
-}
 export const searchService: SearchService = {
-  async searchProducts(query, previous) {
-    const filters = { ...previous, ...extractFilters(query) };
+  async searchProducts(query, previous, context) {
+    const intent = await interpretSearchIntent({
+      message: query,
+      currentFilters: previous,
+      previousSemanticQuery: context?.semanticQuery,
+      currentExclusions: context?.exclusions,
+    });
+    const filters = intent.filters;
     const catalog = await catalogRepository.listProducts();
-    const found = filterProducts(catalog, filters);
+    const found = filterProducts(catalog, filters, intent.exclusions);
     return {
       products: found,
       filters,
-      reply: found.length
-        ? `A little effortless, a little unexpected. I found ${found.length} pieces for your mood${filters.maxPrice ? `, under $${filters.maxPrice}` : ""}. What would you like to refine?`
-        : "No pieces match that combination in our small sample edit. Try removing a filter or broadening your budget.",
+      semanticQuery: intent.semanticQuery,
+      exclusions: intent.exclusions,
+      interpretationSource: intent.source,
+      reply:
+        intent.source === "server"
+          ? intent.userFacingResponse
+          : found.length
+            ? `A little effortless, a little unexpected. I found ${found.length} pieces for your mood${filters.maxPrice ? `, under $${filters.maxPrice}` : ""}. What would you like to refine?`
+            : "No pieces match that combination in our small sample edit. Try removing a filter or broadening your budget.",
     };
   },
 };
@@ -100,12 +127,14 @@ export function searchProducts(
 export function searchProducts(
   query: string,
   filters: ProductSearchFilters,
+  context?: SearchConversationContext,
 ): Promise<SearchResult>;
 export async function searchProducts(
   input: string | ProductSearchFilters,
   previous: ProductSearchFilters = {},
+  context?: SearchConversationContext,
 ): Promise<Product[] | SearchResult> {
   if (typeof input === "string")
-    return searchService.searchProducts(input, previous);
+    return searchService.searchProducts(input, previous, context);
   return filterProducts(await catalogRepository.listProducts(), input);
 }

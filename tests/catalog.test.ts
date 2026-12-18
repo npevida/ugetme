@@ -8,6 +8,9 @@ import {
   searchProducts,
 } from "../src/services/catalog";
 
+// Keep this regression suite offline even when a developer has exported an API URL.
+process.env.EXPO_PUBLIC_API_BASE_URL = "";
+
 test("extracts the rooftop dinner occasion and budget", () => {
   assert.deepEqual(
     extractFilters("I'm going to a rooftop dinner in Miami, under $150"),

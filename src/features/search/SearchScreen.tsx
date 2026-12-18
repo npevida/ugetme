@@ -20,6 +20,7 @@ import { ui, colors } from "@/constants/design";
 import { useLibrary } from "@/store/library";
 import { filterProducts, searchProducts } from "@/services/catalog";
 import { useCatalog } from "@/store/catalog";
+import type { SearchConversationContext } from "@/types/search-intent";
 import { SearchMessage } from "@/types/models";
 const examples = [
   "Rooftop dinner in Miami, cool-girl, under $150",
@@ -29,13 +30,17 @@ const examples = [
 export default function SearchScreen() {
   const { products } = useCatalog();
   const [query, setQuery] = useState("");
+  const [context, setContext] = useState<SearchConversationContext>({});
+  const [interpretationSource, setInterpretationSource] = useState<
+    "server" | "local" | null
+  >(null);
   const [messages, setMessages] = useState<SearchMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const nextMessage = useRef(0);
   const list = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { filters, setFilters } = useLibrary();
-  const currentResults = filterProducts(products, filters);
+  const currentResults = filterProducts(products, filters, context.exclusions);
   const lastReply = messages.findLast((m) => m.role === "assistant")?.id;
   const filterNames: Record<string, string> = {
     minPrice: "From $",
@@ -52,8 +57,13 @@ export default function SearchScreen() {
     const id = String(++nextMessage.current);
     setMessages((m) => [...m, { id, role: "user", content: text }]);
     try {
-      const result = await searchProducts(text, filters);
+      const result = await searchProducts(text, filters, context);
       setFilters(result.filters);
+      setContext({
+        semanticQuery: result.semanticQuery,
+        exclusions: result.exclusions,
+      });
+      setInterpretationSource(result.interpretationSource);
       setMessages((m) => [
         ...m,
         {
@@ -91,7 +101,12 @@ export default function SearchScreen() {
             />
           </View>
           <Text style={ui.muted}>
-            A conversation about what feels like you. · Mock AI
+            A conversation about what feels like you. ·{" "}
+            {interpretationSource === "server"
+              ? "AI interpretation · Sample catalog"
+              : interpretationSource === "local"
+                ? "Local search · Sample catalog"
+                : "Sample catalog"}
           </Text>
           <ScrollView horizontal contentContainerStyle={{ gap: 8 }}>
             {Object.entries(filters)

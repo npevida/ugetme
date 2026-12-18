@@ -72,3 +72,9 @@ Compare the app on a real iPhone and Android device against an accessible Figma 
 Boards → Create a board now supports vibe prompts, anchor products, uploaded inspiration, and blank boards. The editor offers optional mock assistant suggestions, Fill This Board, five automatic layouts, private saves, and local publish/preview. Product and inspiration items use separate types. No AI endpoint or online publishing is connected.
 
 Run `npm run test:boards` for board/service coverage. See [Create Board implementation notes](docs/create-board.md) for the complete file inventory, service interfaces, storage behavior, validation, and device QA checklist.
+
+## Server-side search interpretation
+
+Search can interpret messages through the OpenAI Responses API, then retrieve products from the existing local catalog. The screen and board search remain intact. Without a backend URL, or if the backend fails, conversational search uses the local regex interpreter.
+
+Set `OPENAI_API_KEY` in `server/.env` and `EXPO_PUBLIC_API_BASE_URL` in the root `.env`. Start the backend with `npm run dev:server` and Expo with `npx expo start --go`. A physical phone needs your computer's LAN IP instead of localhost. See [search API setup](docs/search-api.md) for environment examples, curl usage, conversation semantics, file inventory, and validation.

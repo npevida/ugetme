@@ -78,10 +78,17 @@ export interface SearchMessage {
   content: string;
   productIds?: string[];
 }
+export type {
+  ShoppingIntent,
+  ShoppingExclusions,
+  InterpretSearchRequest,
+} from "./search-intent";
 export interface SearchSession {
   id: string;
   messages: SearchMessage[];
   filters: ProductSearchFilters;
+  semanticQuery?: string;
+  exclusions?: import("./search-intent").ShoppingExclusions;
 }
 export interface TasteProfile {
   userId: string;
